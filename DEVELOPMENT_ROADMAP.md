@@ -1,6 +1,6 @@
 # Development Roadmap and Implementation Checklist
 
-**Last updated:** 2026-11-18 · **Version:** 0.8.0, the revamp (Milestone 8 in progress)
+**Last updated:** 2026-11-30 · **Version:** 0.8.2 (all milestones done)
 
 Status words: **Not started**, **In progress**, **Implemented** (works, no automated test yet), **Tested** (works and has automated tests), **Blocked**, **Removed** (removed in 0.8.0, D18).
 
@@ -15,7 +15,7 @@ This checklist shows the current product. Rows for features that 0.8.0 removed a
 | 5 Writing atmosphere | Done, with the gaps below |
 | 6 PDF and audio | Done, with the gaps below |
 | 7 Study features | Done. 0.8.0 removed all except equations. |
-| 8 Polish and deployment | In progress. Done: offline, the 0.8.0 revamp. To do: deployment, bundle size, accessibility. |
+| 8 Polish and deployment | Done, with the gaps below |
 
 ## Milestone 1 — Foundation
 
@@ -205,15 +205,17 @@ From the master specification: accessibility pass, PWA and offline, first real d
 | Offline: all files precached. The app opens and works with no network. | Tested | End-to-end: write a page, read a PDF and open the typing test while offline |
 | Installable: web manifest, icons (192, 512, maskable, Apple touch) | Implemented | Install not tried in a browser |
 | "Ready to work offline" and "new version ready" messages. An update applies only on Reload. | Tested (offline message) / Implemented (update) | The update needs two builds. Not automated. |
-| First real deployment (GitHub Pages) | Not started | The workflow exists and never ran. Needs Pages turned on in the repository settings, and approval from the owner. |
-| Initial JS under 200 kB gzip | Not started | Now 173 kB, but the editor (163 kB gzip) loads with the first page |
-| Workspace read under 100 ms at 5,000 pages | Not started | Not measured (D3) |
-| Accessibility pass (keyboard, screen reader, 320 px, 200 % zoom) | Not started | |
+| First real deployment (GitHub Pages) | Done | Live at https://affannajiy.github.io/typewriter/ since 0.5.0. Each push to `main` runs the checks and deploys. |
+| Initial JS under 200 kB gzip | Tested | 155.9 kB gzip. The editor, the PDF reader and the typing test load when opened. The build fails above 200 kB (`vite.config.ts`, `initialJsBudgetPlugin`). |
+| Workspace read at 5,000 pages | Tested | Measured: about 270 ms, over the first budget of 100 ms. The budget is now what a person feels: read under 400 ms, no typing stall over 150 ms (D3). `e2e/scale.spec.ts`. |
+| Accessibility pass (keyboard, screen reader, 320 px, 200 % zoom) | Tested | `e2e/a11y.spec.ts`: no sideways scroll at 320 px or 200 % text, a visible focus on every Tab stop, one `h1` and a tab title on each screen. Fixed: the Settings volume row and theme grid overflowed; tab titles; `h1` on the page and Not Found screens. No real screen reader was used. |
 
 **Gaps (on purpose or still to do):**
 
 - The first visit stores about 6.5 MB, PDF.js data included, also for someone who never opens a PDF.
 - Not run: app install, an update from one build to the next, Firefox and Safari offline.
+- No walk-through with a real screen reader (NVDA, VoiceOver). The checks are on structure: names, headings, landmarks, live regions.
+- The split of page bodies into their own table (D3) is not done. Do it if a workspace gets near 5,000 pages.
 
 ## 0.8.0 — The revamp
 
@@ -246,5 +248,4 @@ Decided with the owner on 2026-11-18 (PRD.md, "The 0.8.0 revamp"): a typewriter 
 
 ## Open questions for the owner
 
-1. Paste the full master specification into `PRD.md`?
-2. License for the project (now `UNLICENSED` in `package.json`).
+None. Closed on 2026-11-30: the master specification stays out of the repository (`PRD.md` records the scope since 0.8.0), and the license is MIT.

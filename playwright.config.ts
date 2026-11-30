@@ -16,8 +16,11 @@ export default defineConfig({
   // Only the offline journey needs it; elsewhere it would only compete with the test for the machine.
   use: { baseURL: BASE, trace: 'retain-on-failure', serviceWorkers: 'block' },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile', use: { ...devices['Pixel 7'] } },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'] }, testIgnore: /scale\.spec\.ts/ },
+    { name: 'mobile', use: { ...devices['Pixel 7'] }, testIgnore: /scale\.spec\.ts/ },
+    // The timing budgets mean nothing while other journeys use the machine, and seeding
+    // 5,000 pages slows them down too. So the scale journey runs alone, after the rest.
+    { name: 'scale', use: { ...devices['Desktop Chrome'] }, testMatch: /scale\.spec\.ts/, dependencies: ['desktop', 'mobile'] },
   ],
   webServer: {
     command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,

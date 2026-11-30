@@ -74,6 +74,9 @@ All in `e2e/workspace.spec.ts` unless the journey names a different file.
 14. **The typing test** (with a controlled clock). A page in a notebook gives the passage. 15 s. Ten right letters and one wrong, marked. After the time: "10 right · 1 wrong", 8 words per minute, "Results are not saved anywhere", and "New test" has focus.
 15. **After one visit the app works with no network** (`e2e/offline.spec.ts`). Wait for "ready to work offline", go offline, reload. The empty shelf opens. A new loose page is written and saved (the editor file comes from the cache). A PDF is added and read (the PDF.js worker and the Helvetica stand-in font come from the cache). The typing test opens. No request fails.
 
+16. **Accessibility** (`e2e/a11y.spec.ts`, desktop project, each screen with content: home, a notebook, a page, typing test, Trash, Settings). No sideways scroll at 320 px, and none with 200 % text on a 640 px window. Each Tab stop has a visible focus indicator. Each screen, Not Found too, has one `h1`, and the browser tab is named after it ("Settings · TypeNote").
+17. **A workspace of 5,000 pages** (`e2e/scale.spec.ts`, its own `scale` project, which runs alone after the others: timing under load means nothing, and the seeding slowed other journeys). 5,000 pages of about 480 words in 50 notebooks. The read that `useWorkspace()` does takes under 400 ms (median of 6). The home screen shows them. Typing in a page blocks the main thread for less than 150 ms at each autosave. Numbers: ARCHITECTURE.md, D3.
+
 ## Not tested, or tested by hand only
 
 | Area | State |
@@ -89,11 +92,11 @@ All in `e2e/workspace.spec.ts` unless the journey names a different file.
 | Input methods (IME), real phone keyboards, autocorrect | Not run. The slash menu and the sounds were driven only by a hardware-style keyboard. |
 | The typing test with a phone keyboard or an input method | Not run. It reads a real text field, so it should work. Autocorrect is off on the field. |
 | A block taller than one sheet | Known limit, not a failure: it is not split. `paginate` has a unit test for it. |
-| Search speed and general performance with a large workspace | Not measured. Budgets: ARCHITECTURE.md, D3 and D12. |
-| Full keyboard-only pass | Not done. Tests cover menus, dialogs and forms. A complete walk-through is still to do. |
-| Screen reader pass | Not done |
+| Search speed and general performance with a large workspace | The workspace read and typing at 5,000 pages are measured (journey 17). Search speed is not (D12). |
+| Full keyboard-only pass | Journey 16 tabs through each screen and checks the focus indicator. Keyboard use inside the editor, the drawing and the PDF reader is covered only by their own journeys. |
+| Screen reader pass | Structure only: names on controls, one `h1`, tab titles, landmarks, live regions (journey 16 and a check by hand). No real screen reader. |
 | Firefox and Safari | Not run. Uses `<dialog>`, `:has()`, `color-mix()`, all in current versions of both. |
-| 320 px width and 200 % text zoom | Not checked. The narrowest tested width is 375 px. |
+| 320 px width and 200 % text zoom | Journey 16. Text zoom is done with the root font size, which is what browser text zoom does. |
 | Ctrl/Cmd + S, save on tab hide, close-while-unsaved warning | Implemented, not automated |
 | Storage quota exceeded, storage unavailable | The messages exist. Not reproduced in a real browser. |
 | Database migration | Each step has a unit test with fake-indexeddb, 5 to 6 with each removed kind of data. Not run against a real browser database written by 0.7.0. |
@@ -106,7 +109,7 @@ All in `e2e/workspace.spec.ts` unless the journey names a different file.
 | Drag of a lasso selection to move or resize it | Examined by hand in Chromium (moves exactly as far as the drag). The math has unit tests. The drag is not automated. |
 | A drawing with thousands of strokes | Not measured |
 | The drawing editor in dark themes | Ink contrast is tested from the tokens. Not examined by eye. |
-| GitHub Actions workflow and live Pages deployment | Written, never run |
+| GitHub Actions workflow and live Pages deployment | Runs on each push to `main` (typecheck, lint, unit tests, build with the JS budget) and deploys. E2E does not run in CI. |
 | PWA install and update | Offline is end to end (above). App install (browser Install button, home-screen icon on a phone) not tried. The update prompt ("A new version of TypeNote is ready", Reload) is not automated: it needs two builds. |
 | Recording on Safari, Firefox, iOS, Android, or with a real microphone | Not run. Only the Chromium stand-in microphone. |
 | A recording that still runs when its block is removed or the page is left. The warning on tab close. | The unit test covers the write into its block in the stored page. The whole flow with a microphone is not automated. |
@@ -123,6 +126,7 @@ We fix or quarantine a flaky test on the day we find it. Milestone 2 had one: a 
 
 | Release | Defects |
 | --- | --- |
+| 0.8.2 | (1) The page title cut off the tails of g, j, p, q and y: the input's line was shorter than the serif letters. (2) At 320 px the Settings volume row was 363 px wide. (3) With 200 % text the theme choices in Settings were wider than the window. (4) Every screen had the tab title "TypeNote", and the page and Not Found screens had no `h1`. (2) to (4) were found by the accessibility pass and are now journey 16. |
 | 0.8.0 | (1) A recording that still ran when its page was left would go where nothing shows it (the Files screen was gone). (2) No recording could be downloaded. Both now live in the block. (3) The typing test could start mid-sentence: the step back to a sentence start never examined the first word of the page. The end-to-end test found it by chance, and a unit test over 40 seeds now pins it. (4) A very long word in a search result made the phone screen scroll sideways (grid items size to their longest word). (5) The typing-test passage did not wrap (each space was inside an unbreakable span), seen in a screenshot and caught by the no-sideways-scroll journey on a phone. That journey also caught the "From" list of the test growing as wide as a very long notebook name. Suite changes: the service worker is blocked outside the offline journey (each fresh browser cached about 320 files during the test), and the per-test limit is 60 s, because typing now synthesizes sound by default. |
 | 0.7.0 | (1) The scheduler library was in the first download, because the card repository imported it. (2) The study screens loaded the whole editor, because the KaTeX renderer shared a file with the equation view of the editor. (3) `$$` on an empty line did not make an equation block in a test that types like a keyboard: the rule expected exactly `$$` on the line, and the space was already in. The KaTeX security test first failed falsely: the escaped LaTeX source stays in the MathML annotation, so the test now checks for links and styles, not for the words. |
 | 0.6.0 | (1) In production the build inlined one JetBrains Mono font subset (since 0.3.0) as a `data:` URL, and the CSP blocked it, so code text used a different font. The CSP watch of the new journeys found it. Fonts are now always files. (2) The Files screen pulled the whole editor into the first download (+360 kB), because it shared a file with the editor blocks. (3) On a phone the reader title was cut to a few letters. |

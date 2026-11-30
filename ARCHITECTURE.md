@@ -95,7 +95,10 @@ A delete sets `deletedAt` and a shared `trashBatchId` on the item and its descen
 `useWorkspace()` loads all live notebooks and pages and filters in memory.
 
 - *Why:* the simplest correct design. Navigation is instant.
-- *Cost:* grows linearly with the item count, and page rows include their content. Measure before the end of Milestone 8. The planned fix is to move page content to its own table, so that the index stays small. Budget: workspace read under 100 ms at 5,000 pages.
+- *Cost:* grows linearly with the item count, and page rows include their content. Each page write (autosave too) runs the query again.
+- *Measured (0.8.2, Chromium, 5,000 pages of about 480 words):* the read takes about 270 ms, and about 170 ms with empty pages, so most of the cost is per row. While typing, each autosave blocks the main thread for 65 to 96 ms.
+- *Budget (changed with the owner on 2026-11-30):* at 5,000 pages, the read stays under 400 ms and typing never blocks for more than 150 ms. The first budget, 100 ms for the read, is not met even with empty pages. `e2e/scale.spec.ts` enforces the new one.
+- *Next step, when a workspace gets near 5,000 pages:* move page content and plain text to their own table (a schema version), so that an autosave no longer reads every page again.
 
 ### D4. Settings: one row per key, validated on read
 
@@ -251,7 +254,7 @@ The owner made the product smaller (PRD.md, "The 0.8.0 revamp"). Removed: dashbo
 | A file that no page uses stays until a page that used it is purged | Since 0.8.0 there is no screen that shows or deletes it (D15). |
 | Finding where files are used scans the document of each page | On page purge and on file delete. Fine for thousands of pages. Measure with D3. |
 | The first visit stores about 6.5 MB | Every file is precached (D17), PDF.js data and all font subsets included, also for someone who never opens a PDF. On a slow connection "ready to work offline" takes some time. |
-| Bundle sizes | Initial JS 546 kB (173 kB gzip). Editor and drawing: a second file of 506 kB (163 kB gzip), loaded with the first page. KaTeX 264 kB (79 kB gzip), with the editor. Reader 14 kB. PDF.js 444 kB (134 kB gzip) and its worker 1.3 MB, with the first PDF. Budget for Milestone 8: initial JS under 200 kB gzip. |
+| Bundle sizes | Initial JS 156 kB gzip, checked by the build (budget 200 kB). Editor and drawing: a second file of 761 kB (240 kB gzip), loaded with the first page that opens. KaTeX 264 kB (79 kB gzip), with the editor. Reader 14 kB. PDF.js 444 kB (134 kB gzip) and its worker 1.3 MB, with the first PDF. Budget for Milestone 8: initial JS under 200 kB gzip. |
 | Backup is one JSON string in memory, files as base64 | It is a third larger than the files, with a limit of 400 MB (a browser string limit). The fix is a zipped, streamed format, before files become common. The safety snapshot of a "replace" restore is a full copy, files included. |
 | Two tabs edit the same page | The last write wins. No conflict prompt yet. An open editor does not show the changes of the other tab until reload. |
 | Dialogs and React StrictMode | A dialog that mounts already open must not close itself from the native `close` event, because React runs its effect twice in development. The command palette listens to `cancel`. `Dialog` and the drawer are always mounted, so they are not affected. |

@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router';
 import { Button, IconButton } from '@/components/ui/Button';
 import { EmptyState, LoadingBlock } from '@/components/ui/Layout';
 import { useAttachment } from '@/hooks/useData';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { t } from '@/i18n/en';
 import { formatDuration } from '@/services/recorder';
 import { formatBytes } from '@/services/storage';
@@ -14,6 +15,7 @@ export default function FileScreen() {
   const { fileId = '' } = useParams();
   const attachment = useAttachment(fileId);
   const navigate = useNavigate();
+  useDocumentTitle(attachment ? attachment.name : attachment === null ? t.files.title : undefined);
 
   if (attachment === undefined) return <LoadingBlock />;
   if (attachment === null) {

@@ -2,7 +2,7 @@
 
 **Tagline:** Your personal digital writing atelier.
 
-> This file gives the product scope in short form and the decisions made on top of the master specification (30 parts, version 1.0). The full specification came in the project kickoff conversation. It is not in the repository yet. To keep it under version control, paste it below the last heading of this file.
+> This file gives the product scope in short form and the decisions made on top of the master specification (30 parts, version 1.0). The full specification came in the project kickoff conversation. It stays out of the repository (decided on 2026-11-30): since 0.8.0 most of it described study features that were removed, and this file records the scope that applies.
 
 ## Product
 

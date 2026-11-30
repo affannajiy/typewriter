@@ -1,11 +1,13 @@
 import { ChevronRight, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { t } from '@/i18n/en';
 import { cx } from './Button';
 
-/** The title row at the top of every screen. */
+/** The title row at the top of every screen. Also names the browser tab. */
 export function PageHeader({ title, description, actions, children }: { title: string; description?: string; actions?: ReactNode; children?: ReactNode }) {
+  useDocumentTitle(title);
   return (
     <header className="mb-6 flex flex-col gap-4">
       {children}

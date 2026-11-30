@@ -103,3 +103,7 @@ Each formatting button shows its shortcut in its tooltip, and the palette lists 
 | [TESTING.md](TESTING.md) | What is tested, how, and what is not |
 | [CHANGELOG.md](CHANGELOG.md) | Changes in each version |
 | [rulebooks/](rulebooks/README.md) | UI/UX, security and engineering rules for the project |
+
+## License
+
+MIT. See [LICENSE](LICENSE).

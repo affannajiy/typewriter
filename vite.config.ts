@@ -1,5 +1,6 @@
 import { createReadStream, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { fileURLToPath, URL } from 'node:url';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
@@ -77,6 +78,35 @@ function pdfjsAssetsPlugin(base: string): Plugin {
   };
 }
 
+/**
+ * Budget for the first load (Milestone 8): the entry chunk and the chunks it
+ * imports statically must stay under 200 kB gzip. Lazy screens (the editor,
+ * the PDF reader, the typing test) do not count. The build fails above it.
+ */
+const INITIAL_JS_BUDGET = 200 * 1024;
+
+function initialJsBudgetPlugin(): Plugin {
+  return {
+    name: 'typenote-initial-js-budget',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      const chunks = new Map(Object.values(bundle).flatMap((file) => (file.type === 'chunk' ? [[file.fileName, file] as const] : [])));
+      const initial = new Set<string>();
+      const visit = (name: string) => {
+        const chunk = chunks.get(name);
+        if (!chunk || initial.has(name)) return;
+        initial.add(name);
+        chunk.imports.forEach(visit);
+      };
+      for (const chunk of chunks.values()) if (chunk.isEntry) visit(chunk.fileName);
+      const size = [...initial].reduce((sum, name) => sum + gzipSync(chunks.get(name)!.code).length, 0);
+      const kb = (size / 1024).toFixed(1);
+      if (size > INITIAL_JS_BUDGET) this.error(`Initial JS is ${kb} kB gzip, over the 200 kB budget (${[...initial].join(', ')})`);
+      this.info(`Initial JS: ${kb} kB gzip (budget 200 kB)`);
+    },
+  };
+}
+
 // GitHub Pages serves the app under /<repository>/. Override with
 // TYPENOTE_BASE=/ for a root deployment such as Vercel.
 const base = process.env.TYPENOTE_BASE ?? '/typewriter/';
@@ -127,7 +157,7 @@ const { version } = JSON.parse(readFileSync(new URL('./package.json', import.met
 export default defineConfig({
   base,
   define: { __APP_VERSION__: JSON.stringify(version) },
-  plugins: [react(), tailwindcss(), cspPlugin(), pdfjsAssetsPlugin(base), pwaPlugin(base)],
+  plugins: [react(), tailwindcss(), cspPlugin(), pdfjsAssetsPlugin(base), pwaPlugin(base), initialJsBudgetPlugin()],
   build: {
     // Fonts are always files: the Content Security Policy allows fonts from 'self' only, not data: URLs.
     // Without this, a font subset under 4 kB is inlined and then blocked.

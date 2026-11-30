@@ -9,6 +9,7 @@ import { NotebookCover, PageRow } from '@/features/organisation/items';
 import { useItemActions } from '@/features/organisation/useItemActions';
 import { NotFound } from '@/features/pages/NotFound';
 import { useWorkspace } from '@/hooks/useData';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { t } from '@/i18n/en';
 
 /** One notebook: its cover, details and pages. */
@@ -17,6 +18,7 @@ export function NotebookScreen() {
   const workspace = useWorkspace();
   const navigate = useNavigate();
   const { newPage, guarded } = useItemActions();
+  useDocumentTitle(workspace?.notebooks.find((n) => n.id === notebookId)?.name);
 
   if (!workspace) return <LoadingBlock />;
   const notebook = workspace.notebooks.find((n) => n.id === notebookId);

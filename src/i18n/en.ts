@@ -21,7 +21,9 @@ export const t = {
     errorPrefix: 'Error:',
   },
   app: {
-    opening: 'Opening your workspace…',
+    name: 'TypeNote',
+    documentTitle: (screen: string) => `${screen} · TypeNote`,
+    opening:'Opening your workspace…',
     storageUnavailableTitle: 'TypeNote cannot reach its storage',
     storageUnavailableBody:
       'Your browser did not allow TypeNote to open its local database, so nothing can be saved. This often happens in private browsing or when site data is blocked. Allow site data for this page, or use a normal window, then reload.',

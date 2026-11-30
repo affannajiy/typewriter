@@ -15,6 +15,7 @@ import { ItemMenu } from '@/features/organisation/ItemMenu';
 import { notebookPath, parentPath } from '@/features/organisation/items';
 import { useGuarded } from '@/features/organisation/useItemActions';
 import { type Workspace, useSettings, useWorkspace } from '@/hooks/useData';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { t } from '@/i18n/en';
 import { type Autosaver, type SaveStatus, createAutosaver } from '@/services/autosave';
 import type { DocNode, Page, PageLayout } from '@/types/models';
@@ -66,6 +67,8 @@ function PageEditor({ page, workspace }: { page: Page; workspace: Workspace }) {
   // Local state starts from the stored page once and is then the editing truth:
   // later database updates (our own saves) must not move the cursor.
   const [draft, setDraft] = useState<Draft>(() => ({ title: page.title, content: page.content }));
+  const shownTitle = draft.title.trim() || t.page.titlePlaceholder;
+  useDocumentTitle(shownTitle);
   const [status, setStatus] = useState<SaveStatus>({ state: 'idle', savedAt: page.updatedAt, error: null });
   const [sheets, setSheets] = useState(1);
   const [openDrawing, setOpenDrawing] = useState<string | null>(null);
@@ -213,6 +216,8 @@ function PageEditor({ page, workspace }: { page: Page; workspace: Workspace }) {
         </div>
       )}
 
+      {/* The title field is an input, so the screen's heading is kept for screen readers' heading navigation. */}
+      <h1 className="sr-only">{shownTitle}</h1>
       <label htmlFor="page-title" className="sr-only">
         {t.page.titleLabel}
       </label>
@@ -229,7 +234,7 @@ function PageEditor({ page, workspace }: { page: Page; workspace: Workspace }) {
           typewriter.onInput(e);
           change({ title: e.target.value });
         }}
-        className={cx('mb-4 w-full bg-transparent py-1 font-serif text-4xl font-semibold text-ink placeholder:text-muted/60', quietFocus)}
+        className={cx('mb-4 w-full bg-transparent py-1 font-serif text-4xl leading-[1.3] font-semibold text-ink placeholder:text-muted/60', quietFocus)}
       />
 
       {readable ? (

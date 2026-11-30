@@ -1,9 +1,9 @@
 {
   "name": "typenote",
   "private": true,
-  "version": "0.8.0",
+  "version": "0.8.2",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

@@ -2,6 +2,27 @@
 
 Versions follow [Semantic Versioning](https://semver.org/). Before 1.0.0, the public contracts are the database schema and the backup file format. Each has its own version number.
 
+## 0.8.2 — 2026-11-30 — Polish
+
+Milestone 8 (Polish and deployment) is done.
+
+### Fixed
+
+- The page title no longer cuts off the tails of letters such as g, j, p, q and y.
+- Settings no longer scrolls sideways on a 320 px screen (the volume row) or with large text (the theme choices).
+
+### Added
+
+- The browser tab shows the screen you are on, for example "Settings · TypeNote". Screen readers announce it when you move between screens.
+- Each screen has one main heading, the page screen and "Nothing here" too.
+- An accessibility test: no sideways scroll at 320 px or with 200 % text, a visible focus on every Tab stop, a heading and a tab title on each screen.
+- A scale test with 5,000 pages, and a build check that keeps the JavaScript of the first load under 200 kB gzip.
+- License: MIT.
+
+### Changed
+
+- The performance budget for a large workspace (ARCHITECTURE.md, D3): at 5,000 pages the read stays under 400 ms and typing never blocks for more than 150 ms. The first budget, 100 ms, was measured at about 270 ms.
+
 ## 0.8.0 — 2026-11-18 — The revamp
 
 TypeNote is a notepad you type into like a typewriter. You open it, see your notebooks, and write. People use it for study, but it is no longer a study app. Milestone 8 (Polish and deployment), part 1: offline.

@@ -122,7 +122,7 @@ function AppearanceSection({ settings, set }: { settings: AppSettings; set: <K e
       <Card>
         <fieldset className="border-b border-line px-4 py-3">
           <legend className="float-start mb-2 w-full text-sm font-medium text-ink">{t.settings.appearance.theme}</legend>
-          <div className="clear-both grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="clear-both grid grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),1fr))] gap-2">
             {themes.map((theme) => (
               <label key={theme} data-clickable className="flex min-h-11 items-center gap-2 rounded-md border border-line px-3 text-sm text-ink has-checked:border-ink has-checked:font-semibold has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus hover:bg-accent-soft">
                 <input type="radio" name="theme" value={theme} checked={settings.theme === theme} onChange={() => set('theme', theme)} className="accent-(--tn-accent)" />
@@ -276,7 +276,7 @@ function SoundSection({ settings, set }: { settings: AppSettings; set: <K extend
           />
         </Row>
         <Row label={t.settings.sound.volume}>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <label className="sr-only" htmlFor="sound-volume">
               {t.settings.sound.volume}
             </label>
@@ -292,7 +292,7 @@ function SoundSection({ settings, set }: { settings: AppSettings; set: <K extend
                 setVolume(next);
                 set('soundVolume', next);
               }}
-              className="h-11 w-40 accent-(--tn-accent)"
+              className="h-11 w-40 max-w-full accent-(--tn-accent)"
             />
             <output htmlFor="sound-volume" className="w-10 text-end text-sm text-ink tabular-nums">
               {t.settings.sound.volumeValue(volume)}
